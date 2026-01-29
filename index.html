@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Vos ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. RESET & CORE --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            color: #1d1d1f;
+            /* FONDO GENERADO POR CÓDIGO */
+            background-color: #ff9a9e;
+        }
+
+        /* --- 2. FONDO ANIMADO (Blobs CSS) --- */
+        .background-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.8;
+            animation: moveBlob 10s infinite alternate;
+        }
+        .blob-1 { top: -10%; left: -10%; width: 60vw; height: 60vw; background: #ff758c; }
+        .blob-2 { bottom: -10%; right: -10%; width: 60vw; height: 60vw; background: #4facfe; animation-delay: -5s; }
+        .blob-3 { top: 30%; left: 30%; width: 40vw; height: 40vw; background: #fff0f5; opacity: 0.6; }
+
+        @keyframes moveBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(20px, -20px) scale(1.1); }
+        }
+
+        /* Capa de ruido */
+        .noise-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.04; pointer-events: none; z-index: 0;
+        }
+
+        /* --- 3. GLASSMORPHISM REAL --- */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+            border-radius: 30px;
+        }
+
+        /* --- 4. UI COMPONENTS --- */
+        #start-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(15px);
+            transition: all 0.8s ease;
+        }
+
+        .start-card {
+            padding: 40px; text-align: center; width: 90%; max-width: 400px;
+            animation: float 6s ease-in-out infinite;
+            position: relative; /* Necesario para ubicar el botón de música */
+        }
+
+        /* --- NUEVO: ESTILO DEL BOTÓN DE MÚSICA --- */
+        .btn-music-mini {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s, background 0.2s;
+            color: #FF2D55;
+        }
+        .btn-music-mini:hover {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.8);
+        }
+        /* ------------------------------------------- */
+
+        .heart-icon {
+            font-size: 4rem; margin-bottom: 20px; display: block;
+            filter: drop-shadow(0 0 20px rgba(255, 45, 85, 0.5));
+            animation: pulse 1.5s infinite;
+        }
+
+        h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 15px; color: #1d1d1f; }
+        p { font-size: 1.1rem; color: #515154; margin-bottom: 30px; font-weight: 500; line-height: 1.5; }
+
+        .btn-ios {
+            background: linear-gradient(135deg, #FF2D55 0%, #FF375F 100%);
+            color: white;
+            border: none; padding: 18px 30px;
+            font-size: 1.1rem; font-weight: 600; border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 45, 85, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+        }
+        .btn-ios:hover { transform: scale(1.05); box-shadow: 0 15px 35px rgba(255, 45, 85, 0.5); }
+        .btn-ios:active { transform: scale(0.95); }
+
+        /* --- 5. APP PRINCIPAL --- */
+        #main-app {
+            display: none; height: 100vh; overflow-y: auto; scroll-behavior: smooth;
+            padding: 20px; position: relative; z-index: 10;
+        }
+
+        .container { max-width: 600px; margin: 0 auto; padding-top: 20px; padding-bottom: 100px; }
+
+        /* Galería */
+        .gallery-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 40px 0;
+        }
+        .photo-card {
+            border-radius: 20px; overflow: hidden; position: relative;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transform: rotate(-2deg); transition: transform 0.3s;
+            background: white; padding: 6px;
+        }
+        .photo-card:nth-child(even) { transform: rotate(2deg); margin-top: 30px; }
+        .photo-card img { width: 100%; border-radius: 16px; display: block; }
+        .photo-card:hover { transform: scale(1.05) rotate(0deg); z-index: 10; }
+
+        /* Pregunta */
+        .question-box {
+            text-align: center; padding: 50px 30px; margin-top: 40px;
+        }
+        .subtext { font-size: 0.95rem; opacity: 0.8; margin-bottom: 40px; display: block; }
+
+        .buttons-area {
+            position: relative; height: 120px;
+            display: flex; justify-content: center; gap: 15px; align-items: flex-start; margin-top: 20px;
+        }
+
+        .btn-no {
+            background: rgba(255,255,255,0.6); color: #555;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        /* --- 6. MODAL --- */
+        #plan-modal {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(40px) saturate(150%);
+            -webkit-backdrop-filter: blur(40px) saturate(150%);
+            border-top-left-radius: 35px; border-top-right-radius: 35px;
+            padding: 40px 30px; text-align: center;
+            transform: translateY(110%); transition: transform 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+            box-shadow: 0 -20px 60px rgba(0,0,0,0.15); z-index: 10000;
+        }
+        #plan-modal.active { transform: translateY(0); }
+        
+        .plan-item {
+            background: rgba(255,255,255,0.6); padding: 15px; border-radius: 20px;
+            margin: 10px 0; display: flex; align-items: center; gap: 15px; text-align: left;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        .plan-icon { font-size: 1.5rem; background: white; padding: 12px; border-radius: 50%; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        /* Keyframes */
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        .fade-in { animation: fadeIn 1s ease forwards; opacity: 0; }
+        @keyframes fadeIn { to { opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="background-blob blob-1"></div>
+    <div class="background-blob blob-2"></div>
+    <div class="background-blob blob-3"></div>
+    <div class="noise-overlay"></div>
+
+    <div id="start-screen">
+        <div class="glass-panel start-card">
+            
+            <button class="btn-music-mini" onclick="toggleMusic(this)" title="Reproducir música">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+            </button>
+            <span class="heart-icon">❤️</span>
+            <h1>Hola...</h1>
+            <p>Sé que no te esperás esto pero al menos podes mostrarles a tus compañeros que tenés un novio muy cool</p>
+            <button class="btn-ios" onclick="startExperience()">
+                Aprieta si me amas
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="margin-left:5px"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <div id="main-app">
+        <div class="container">
+            <div class="glass-panel fade-in" style="padding: 30px; text-align: center; margin-bottom: 40px;">
+                <h2 style="font-size: 1.4rem; color: #333;">Antes de avanzar</h2>
+                <p style="margin-bottom: 0;">Recordemos un poco.</p>
+            </div>
+
+            <div class="gallery-grid">
+                <div class="photo-card fade-in" style="animation-delay: 0.2s;">
+                    <img src="assets/img/1.jpg" onerror="this.src='https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=500&auto=format&fit=crop'" alt="Foto 1">
+                </div>
+                <div class="photo-card fade-in" style="animation-delay: 0.4s;">
+                    <img src="assets/img/2.jpg" onerror="this.src='https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=500&auto=format&fit=crop'" alt="Foto 2">
+                </div>
+                <div class="photo-card fade-in" style="grid-column: span 2; transform: rotate(0deg); margin-top: 0; animation-delay: 0.6s;">
+                    <img src="assets/img/3.jpg" onerror="this.src='https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=500&auto=format&fit=crop'" alt="Foto 3">
+                </div>
+            </div>
+
+            <div class="glass-panel question-box fade-in" style="animation-delay: 1s;">
+                <h2>¿Querés ser mi<br><span style="color: #FF2D55;">San Valentín?</span></h2>
+                <p class="subtext">(En realidad, mi propuesta es el 16 pero dí que sí, dale 😉 o prueba decir que no jejeje)</p>
+
+                <div class="buttons-area" id="btn-area">
+                    <button class="btn-ios" onclick="sayYes()">¡SÍ, OBVIO!</button>
+                    <button class="btn-ios btn-no" id="btn-no" onmouseover="moveButton(this)" ontouchstart="moveButton(this)">No</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="plan-modal">
+        <h2 style="color: #FF2D55; font-size: 1.5rem; margin-bottom: 25px; line-height: 1.4;">No es mucho, pero sé que amás los planes simples porque nuestro amor es simple, es simplemente bello 💘</h2>
+        
+        <div class="plan-item">
+            <span class="plan-icon">📅</span>
+            <div><strong>Lunes 16 de Febrero</strong><br><small>Agendalo</small></div>
+        </div>
+        <div class="plan-item">
+            <span class="plan-icon">📍</span>
+            <div><strong>Parque Ex Palúdica</strong><br><small>Salta Capital</small></div>
+        </div>
+        <div class="plan-item">
+            <span class="plan-icon">🧺</span>
+            <div><strong>Picnic, journaling y miradas</strong><br><small>Manta, mates y vos</small></div>
+        </div>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="assets/music/wonderwall.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // --- NUEVO: FUNCIÓN PARA EL BOTÓN MINIMALISTA ---
+        function toggleMusic(btn) {
+            var audio = document.getElementById("bg-music");
+            if (audio.paused) {
+                audio.volume = 0.5;
+                audio.play();
+                // Cambiar icono a Pausa
+                btn.innerHTML = '<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>';
+            } else {
+                audio.pause();
+                // Cambiar icono a Nota Musical
+                btn.innerHTML = '<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>';
+            }
+        }
+        // ------------------------------------------------
+
+        function startExperience() {
+            // Animación de salida
+            var startScreen = document.getElementById('start-screen');
+            startScreen.style.opacity = '0';
+            startScreen.style.transform = 'scale(1.1)';
+            
+            setTimeout(() => {
+                startScreen.style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+            }, 800);
+
+            // Intentar reproducir audio si no está sonando ya
+            var audio = document.getElementById("bg-music");
+            if (audio.paused) {
+                audio.volume = 0.5;
+                audio.play().catch(e => console.log("Audio requiere toque extra"));
+            }
+        }
+
+        function moveButton(btn) {
+            var x = (Math.random() * 200) - 100;
+            var y = (Math.random() * 200) - 100;
+            var rot = (Math.random() * 20) - 10;
+            
+            btn.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg)`;
+            btn.style.position = 'absolute';
+            btn.style.transition = 'all 0.2s ease-out';
+        }
+
+        function sayYes() {
+            for(let i=0; i<50; i++) createConfetti();
+            document.getElementById('plan-modal').classList.add('active');
+        }
+
+        function createConfetti() {
+            const confetti = document.createElement('div');
+            confetti.innerText = ['❤️', '🌹', '✨', '😻'][Math.floor(Math.random()*4)];
+            confetti.style.position = 'fixed';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.top = '-50px';
+            confetti.style.fontSize = Math.random() * 30 + 15 + 'px';
+            confetti.style.transition = `top ${Math.random() * 2 + 2}s ease-in, transform 3s`;
+            confetti.style.zIndex = '10001';
+            
+            document.body.appendChild(confetti);
+
+            setTimeout(() => {
+                confetti.style.top = '110vh';
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+            }, 100);
+            
+            setTimeout(() => confetti.remove(), 4000);
+        }
+    </script>
+</body>
+</html>
